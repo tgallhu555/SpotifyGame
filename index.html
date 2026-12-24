@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Spotify Higher or Lower Game</title>
+    <!-- Google Fonts: Outfit and Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div id="app">
+        <!-- Floating Ambient Background Gradients -->
+        <div class="bg-gradient bg-grad-1"></div>
+        <div class="bg-gradient bg-grad-2"></div>
+
+        <div class="container">
+            <!-- Header -->
+            <header>
+                <div class="logo">
+                    <span class="spotify-green">Spotify</span> BeatMatch
+                </div>
+                <div id="auth-status" class="auth-pill hidden">
+                    <span class="auth-dot"></span>
+                    <span id="auth-text">Not Connected</span>
+                </div>
+            </header>
+
+            <!-- 1. START SCREEN -->
+            <main id="start-screen" class="panel">
+                <div class="hero-section">
+                    <h1>Higher or Lower</h1>
+                    <p class="subtitle">Test your musical intuition using Spotify's audio analysis algorithms.</p>
+                </div>
+
+                <!-- Auth Prompts -->
+                <div id="login-prompt" class="auth-card hidden">
+                    <p>Connect your Spotify account to play using your own <strong>Top Listened Tracks</strong>!</p>
+                    <a href="/api/login" class="btn btn-primary btn-spotify">
+                        <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
+                            <path d="M12.2 2C6.7 2 2.2 6.5 2.2 12s4.5 10 10 10 10-4.5 10-10-4.5-10-10-10zm4.6 14.4c-.2.3-.6.4-.9.2-2.4-1.4-5.3-1.7-8.8-.9-.3.1-.7-.1-.8-.4-.1-.3.1-.7.4-.8 3.8-.9 7.1-.5 9.8 1.1.3.1.4.5.3.8zm1.2-2.7c-.2.4-.7.5-1.1.3-2.7-1.7-6.9-2.2-10.1-1.2-.5.1-.9-.2-1-.7-.1-.5.2-.9.7-1 3.7-1.1 8.3-.6 11.4 1.3.4.3.5.9.3 1.3zM18.1 11c-.3.5-1 .7-1.5.4-3.2-1.9-8.5-2.2-11.6-1.3-.6.2-1.2-.2-1.4-.7-.2-.6.2-1.2.7-1.4 3.7-1.1 9.6-.7 13.3 1.5.5.3.7 1 .5 1.5z"/>
+                        </svg>
+                        Connect Spotify
+                    </a>
+                </div>
+                <div id="login-success" class="auth-card success hidden">
+                    <p>✓ Connected with Spotify. Personal tracks unlocked!</p>
+                </div>
+
+                <div class="game-setup">
+                    <h3>Select a Game Mode</h3>
+                    <div class="modes-grid">
+                        <button class="mode-card active" data-mode="global">
+                            <span class="mode-emoji">🌍</span>
+                            <h4>Global Hits</h4>
+                            <p>Tracks from today's Top 50 global list.</p>
+                        </button>
+                        <button class="mode-card disabled" data-mode="personal" id="btn-mode-personal">
+                            <span class="mode-emoji">🎧</span>
+                            <h4>My Top Tracks</h4>
+                            <p>Songs from your actual Spotify listening history.</p>
+                        </button>
+                        <button class="mode-card" data-mode="retro80">
+                            <span class="mode-emoji">🎸</span>
+                            <h4>80s Classics</h4>
+                            <p>Synth-pop, hair metal, and new wave legends.</p>
+                        </button>
+                        <button class="mode-card" data-mode="retro90">
+                            <span class="mode-emoji">💾</span>
+                            <h4>90s Anthems</h4>
+                            <p>Grunge, alt-rock, and golden age hip-hop.</p>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="metric-selector">
+                    <h3>Compare Based On</h3>
+                    <div class="metrics-grid">
+                        <button class="metric-btn active" data-metric="duration">
+                            <span class="metric-title">⏱️ Song Length</span>
+                            <span class="metric-desc">Track runtime in minutes and seconds</span>
+                        </button>
+                        <button class="metric-btn" data-metric="year">
+                            <span class="metric-title">📅 Release Year</span>
+                            <span class="metric-desc">The year the song was released</span>
+                        </button>
+                        <button class="metric-btn" data-metric="album_tracks">
+                            <span class="metric-title">💿 Album Tracks</span>
+                            <span class="metric-desc">Number of tracks on the song's album</span>
+                        </button>
+                    </div>
+                </div>
+
+                <button id="start-game-btn" class="btn btn-primary btn-large">Start Playing</button>
+            </main>
+
+            <!-- 2. GAMEPLAY SCREEN -->
+            <main id="game-screen" class="panel hidden">
+                <div class="game-header">
+                    <div class="score-container">
+                        <span class="score-label">SCORE</span>
+                        <span id="current-score" class="score-value">0</span>
+                    </div>
+                    <div class="question-banner" id="question-banner">
+                        Which song is <span id="metric-prompt-name" class="spotify-green">LONGER</span>?
+                    </div>
+                    <div class="high-score-container">
+                        <span class="score-label">BEST</span>
+                        <span id="high-score" class="score-value">0</span>
+                    </div>
+                </div>
+
+                <div class="duel-arena">
+                    <!-- Card A: Current Song (Revealed) -->
+                    <div class="track-card card-revealed" id="card-a">
+                        <div class="image-wrapper">
+                            <img src="" alt="Album Art" class="album-art" id="art-a">
+                        </div>
+                        <div class="track-info">
+                            <h2 class="track-title" id="title-a">Track Title</h2>
+                            <p class="track-artist" id="artist-a">Artist Name</p>
+                        </div>
+                        <div class="metric-reveal">
+                            <span class="metric-reveal-label" id="metric-label-a">Danceability</span>
+                            <span class="metric-reveal-value" id="value-a">0%</span>
+                        </div>
+                    </div>
+
+                    <!-- Versus Circle -->
+                    <div class="vs-circle" id="vs-circle">VS</div>
+
+                    <!-- Card B: Challenger Song (Guess) -->
+                    <div class="track-card card-challenger" id="card-b">
+                        <div class="image-wrapper">
+                            <img src="" alt="Album Art" class="album-art" id="art-b">
+                            <!-- Visual Audio Preview Control -->
+                            <button id="preview-btn" class="preview-btn hidden" title="Play Preview">
+                                <span class="play-icon">▶</span>
+                            </button>
+                        </div>
+                        <div class="track-info">
+                            <h2 class="track-title" id="title-b">Track Title</h2>
+                            <p class="track-artist" id="artist-b">Artist Name</p>
+                        </div>
+                        <div class="choice-container" id="guess-buttons">
+                            <button class="choice-btn guess-higher" id="btn-higher">
+                                <span class="choice-arrow">▲</span> Higher
+                            </button>
+                            <button class="choice-btn guess-lower" id="btn-lower">
+                                <span class="choice-arrow">▼</span> Lower
+                            </button>
+                        </div>
+                        <div class="metric-reveal hidden" id="metric-reveal-b">
+                            <span class="metric-reveal-label" id="metric-label-b">Danceability</span>
+                            <span class="metric-reveal-value" id="value-b">0%</span>
+                        </div>
+                    </div>
+                </div>
+            </main>
+
+            <!-- 3. GAME OVER SCREEN -->
+            <main id="game-over-screen" class="panel hidden">
+                <div class="game-over-header">
+                    <h1>Game Over</h1>
+                    <p>That guess was off beat!</p>
+                </div>
+
+                <div class="final-score-card">
+                    <span class="score-label">FINAL SCORE</span>
+                    <span id="final-score" class="score-value">0</span>
+                    <p id="high-score-announcement" class="hidden">🎉 New Personal High Score!</p>
+                </div>
+
+                <div class="game-summary">
+                    <h3>Summary of your Session</h3>
+                    <div id="history-container" class="history-list">
+                        <!-- Filled by JS -->
+                    </div>
+                </div>
+
+                <button id="restart-btn" class="btn btn-primary btn-large">Play Again</button>
+            </main>
+        </div>
+    </div>
+
+    <!-- Background Audio Element -->
+    <audio id="audio-player" preload="auto"></audio>
+
+    <script src="game.js"></script>
+</body>
+</html>
